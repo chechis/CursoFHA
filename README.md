@@ -8,7 +8,7 @@ Funciona en computadora y celular, también sin internet, y guarda las inspeccio
 | Día | Tema | Simulador | Asistente de decisión | Lista de verificación |
 |---|---|---|---|---|
 | 1 | El concreto no llegó a la resistencia | ✅ Diagrama P‑M y aceptación de cilindros/núcleos | ✅ | ✅ |
-| 2 | Cambiaron la arquitectura sin avisar | En construcción | ✅ | ✅ |
+| 2 | Cambiaron la arquitectura sin avisar | ✅ Planta interactiva (CM, CR, Δmáx/Δprom, modos) y columna corta | ✅ | ✅ |
 | 3 | Lo que no se ve, también se inspecciona | En construcción | ✅ | ✅ |
 | 4 | El mito de «más acero es mejor» | En construcción | ✅ | ✅ |
 | 5 | Cuando el muro se aplasta | En construcción | ✅ | ✅ |
@@ -40,10 +40,12 @@ src/
     columna.ts        diagrama de interacción P‑M con φ (ACI 318-19, cap. 22 y Tabla 21.2.2)
     aceptacion.ts     criterios de cilindros (26.12.3.1) y núcleos (26.12.6.1)
     cuantia.ts        límites de cuantía (10.6.1.1 y 18.7.4.1)
-    engine.test.ts    pruebas contra los valores del curso
+    planta.ts         planta de un nivel con diafragma rígido: CM, CR, modos, torsión y columna corta (didáctico)
+    *.test.ts         pruebas contra los valores del curso
   modules/
     registro.ts       los 5 días: árboles de decisión, checklists y herramientas
     dia1/             simulador P‑M y calculadora de aceptación
+    dia2/             planta interactiva y columna corta
   components/       gráfica SVG, asistente, checklist con fotos, etiquetas
   pages/            inicio, día, inspecciones, inspección, acerca
   store/            inspecciones guardadas en IndexedDB (idb-keyval)

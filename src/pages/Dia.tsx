@@ -12,8 +12,14 @@ export default function Dia() {
   const [recorrido, setRecorrido] = useState<PasoRecorrido[]>([]);
   if (!dia) return <p>Día no encontrado. <Link to="/">Volver</Link></p>;
 
-  const pestanas = [...dia.herramientas.map((h) => ({ id: h.id, nombre: h.nombre })), { id: "asistente", nombre: "Asistente de decisión" }, { id: "checklist", nombre: "Qué revisar en obra" }];
-  const activa = params.get("h") ?? pestanas[0].id;
+  const pestanas = [
+    ...dia.herramientas.map((h) => ({ id: h.id, nombre: h.nombre })),
+    ...(dia.asistenteEnPestana === false ? [] : [{ id: "asistente", nombre: "Asistente de decisión" }]),
+    { id: "checklist", nombre: "Qué revisar en obra" },
+  ];
+  // si el enlace apunta a una pestaña que ya no existe, abrir la primera
+  const pedida = params.get("h");
+  const activa = pestanas.some((p) => p.id === pedida) ? pedida! : pestanas[0].id;
   const herramienta = dia.herramientas.find((h) => h.id === activa);
 
   return (

@@ -15,6 +15,7 @@ function Cabecera() {
         <span>Supervisor Estructural<small>¿Qué pasaría si…?</small></span>
       </NavLink>
       <nav>
+        <NavLink to="/" end>Inicio</NavLink>
         <NavLink to="/inspecciones">Inspecciones</NavLink>
         <NavLink to="/acerca">Acerca</NavLink>
       </nav>

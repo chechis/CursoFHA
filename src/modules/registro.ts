@@ -1,6 +1,8 @@
 import type { ArbolDecision, ModuloDia, NodoDecision } from "./tipos";
 import SimuladorColumna from "./dia1/SimuladorColumna";
-import AceptacionConcreto from "./dia1/AceptacionConcreto";
+import RefuerzoColumna from "./dia1/RefuerzoColumna";
+import SimuladorPlanta from "./dia2/SimuladorPlanta";
+import ColumnaCorta from "./dia2/ColumnaCorta";
 
 function arbol(inicio: string, nodos: NodoDecision[]): ArbolDecision {
   return { inicio, nodos: Object.fromEntries(nodos.map((n) => [n.id, n])) };
@@ -16,15 +18,16 @@ const dia1: ModuloDia = {
   estado: "listo",
   herramientas: [
     { id: "simulador", nombre: "Simulador P‑M", componente: SimuladorColumna },
-    { id: "aceptacion", nombre: "Cilindros y núcleos", componente: AceptacionConcreto },
+    { id: "refuerzo", nombre: "Refuerzo de columnas", componente: RefuerzoColumna },
   ],
+  asistenteEnPestana: false,
   pendientes: [],
   arbol: arbol("inicio", [
     { id: "inicio", tipo: "accion", texto: "Los cilindros salieron por debajo de f'c.", siguiente: "p1" },
-    { id: "p1", tipo: "pregunta", texto: "¿Cumple el criterio de aceptación de cilindros de ACI 318-19?", ayuda: "Promedio de 3 ensayos consecutivos ≥ f'c y ninguno menor que f'c − 35 kg/cm².", herramienta: "aceptacion", si: "ok1", no: "a1" },
+    { id: "p1", tipo: "pregunta", texto: "¿Cumple el criterio de aceptación de cilindros de ACI 318-19?", ayuda: "Promedio de 3 ensayos consecutivos ≥ f'c y ninguno menor que f'c − 35 kg/cm² (26.12.3.1).", si: "ok1", no: "a1" },
     { id: "ok1", tipo: "resultado", texto: "Aceptar y documentar en bitácora.", gravedad: "ok" },
     { id: "a1", tipo: "accion", texto: "Extraer núcleos (mínimo 3 por zona dudosa) con laboratorio acreditado.", siguiente: "p2" },
-    { id: "p2", tipo: "pregunta", texto: "¿Los núcleos cumplen?", ayuda: "Promedio ≥ 0.85 f'c y ningún núcleo menor que 0.75 f'c.", herramienta: "aceptacion", si: "ok2", no: "a2" },
+    { id: "p2", tipo: "pregunta", texto: "¿Los núcleos cumplen?", ayuda: "Promedio ≥ 0.85 f'c y ningún núcleo menor que 0.75 f'c (26.12.6.1).", si: "ok2", no: "a2" },
     { id: "ok2", tipo: "resultado", texto: "Aceptar: el concreto en sitio es adecuado. Documentar resultados de núcleos.", gravedad: "ok" },
     { id: "a2", tipo: "accion", texto: "Pedir revisión del proyectista con el f'c real.", siguiente: "p3" },
     { id: "p3", tipo: "pregunta", texto: "¿La demanda (Pu, Mu) de cada columna cae dentro de la curva con el f'c real?", herramienta: "simulador", si: "ok3", no: "fin" },
@@ -49,18 +52,21 @@ const dia2: ModuloDia = {
   resumen: "Un muro de mampostería en una esquina y un hueco de escalera que nadie consultó.",
   software: "Midas Gen",
   fecha: "Martes 8 de diciembre de 2026",
-  estado: "parcial",
-  herramientas: [],
-  pendientes: ["Planta interactiva: centro de masa, centro de rigidez y Δmáx/Δprom", "Calculadora de columna corta"],
+  estado: "listo",
+  herramientas: [
+    { id: "planta", nombre: "Planta y torsión", componente: SimuladorPlanta },
+    { id: "columna-corta", nombre: "Columna corta", componente: ColumnaCorta },
+  ],
+  pendientes: [],
   arbol: arbol("inicio", [
     { id: "inicio", tipo: "accion", texto: "Se detectó un cambio arquitectónico en obra.", siguiente: "p1" },
-    { id: "p1", tipo: "pregunta", texto: "¿El cambio toca muros, huecos de losa o alturas libres de columnas?", si: "p2", no: "ok1" },
+    { id: "p1", tipo: "pregunta", texto: "¿El cambio toca muros, huecos de losa o alturas libres de columnas?", ayuda: "Un antepecho pegado a una columna también cuenta: forma una columna corta.", herramienta: "columna-corta", si: "p2", no: "ok1" },
     { id: "ok1", tipo: "resultado", texto: "Registrar en bitácora y continuar.", gravedad: "ok" },
     { id: "p2", tipo: "pregunta", texto: "¿Lo autorizó el calculista por escrito?", si: "ok2", no: "a1" },
     { id: "ok2", tipo: "resultado", texto: "Verificar que se construya según lo aprobado.", gravedad: "ok" },
     { id: "a1", tipo: "accion", texto: "Detener esa actividad y notificar al calculista.", siguiente: "a2" },
     { id: "a2", tipo: "accion", texto: "El calculista revisa el cambio en el modelo.", siguiente: "p3" },
-    { id: "p3", tipo: "pregunta", texto: "¿Cumplen la torsión (Δmáx/Δprom ≤ 1.2) y las derivas?", si: "ok3", no: "fin" },
+    { id: "p3", tipo: "pregunta", texto: "¿Cumplen la torsión (Δmáx/Δprom ≤ 1.2) y las derivas?", ayuda: "La planta interactiva muestra cómo cambia la torsión con el muro o el hueco; la revisión formal la hace el calculista en su modelo.", herramienta: "planta", si: "ok3", no: "fin" },
     { id: "ok3", tipo: "resultado", texto: "Aceptar con planos actualizados.", gravedad: "alerta" },
     { id: "fin", tipo: "resultado", texto: "Aislar el muro con junta, rebalancear la rigidez o retirar el muro.", gravedad: "alto" },
   ]),

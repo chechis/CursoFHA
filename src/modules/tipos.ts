@@ -40,6 +40,8 @@ export interface ModuloDia {
   fecha: string;
   estado: "listo" | "parcial";
   herramientas: Herramienta[];
+  /** false: no mostrar el asistente como pestaña en la página del día (sigue en las inspecciones). */
+  asistenteEnPestana?: boolean;
   /** Simuladores planeados que aún no están construidos. */
   pendientes: string[];
   arbol: ArbolDecision;

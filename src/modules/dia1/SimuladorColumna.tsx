@@ -4,6 +4,7 @@ import { revisarCuantia } from "../../engine/cuantia";
 import { AREA_VARILLA } from "../../engine/tipos";
 import GraficaXY from "../../components/GraficaXY";
 import EtiquetaCalculo from "../../components/EtiquetaCalculo";
+import CampoNumero from "../../components/CampoNumero";
 import { useModo } from "../../modo";
 
 interface Demanda {
@@ -24,32 +25,7 @@ const CASO_CURSO: { seccion: SeccionColumna; fcReal: number; demandas: Demanda[]
 
 const COLORES = ["#C0392B", "#F2B134", "#2E8B57", "#5B6B7A", "#8E44AD", "#1F77B4"];
 
-function Campo(props: { etiqueta: string; valor: number; min: number; max: number; paso: number; unidad?: string; onCambio: (v: number) => void }) {
-  const { etiqueta, valor, min, max, paso, unidad, onCambio } = props;
-  // Texto mientras se escribe: solo se aplica si es un número dentro de [min, max];
-  // al salir del campo vuelve al último valor válido (evita b = 0, campos vacíos, etc.).
-  const [texto, setTexto] = useState<string | null>(null);
-  return (
-    <label className="campo">
-      <span>{etiqueta}</span>
-      <input type="range" min={min} max={max} step={paso} value={valor} onChange={(e) => { setTexto(null); onCambio(Number(e.target.value)); }} />
-      <input
-        type="number"
-        min={min}
-        max={max}
-        step={paso}
-        value={texto ?? valor}
-        onChange={(e) => {
-          setTexto(e.target.value);
-          const v = Number(e.target.value);
-          if (e.target.value.trim() !== "" && Number.isFinite(v) && v >= min && v <= max) onCambio(v);
-        }}
-        onBlur={() => setTexto(null)}
-      />
-      {unidad && <small>{unidad}</small>}
-    </label>
-  );
-}
+const Campo = CampoNumero;
 
 function SeccionDibujo({ s }: { s: SeccionColumna }) {
   const k = 160 / Math.max(s.b, s.h);

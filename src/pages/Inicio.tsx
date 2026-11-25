@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { DIAS } from "../modules/registro";
 import { guardar, listar, nuevaInspeccion, type Inspeccion } from "../store/inspecciones";
 import { useModo } from "../modo";
+import ListaInspecciones from "../components/ListaInspecciones";
 
 export default function Inicio() {
   const { modo } = useModo();
@@ -47,16 +48,8 @@ export default function Inicio() {
       {recientes.length > 0 && (
         <section>
           <h2>Inspecciones recientes</h2>
-          <ul className="lista-insp">
-            {recientes.map((i) => (
-              <li key={i.id}>
-                <Link to={`/inspeccion/${i.id}`}>
-                  <b>{i.obra || "Obra sin nombre"}</b> · Día {i.dia} · {i.elemento || "sin elemento"}
-                  <small>{new Date(i.actualizada).toLocaleString("es-GT")}</small>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ListaInspecciones inspecciones={recientes} onBorrada={() => listar().then((l) => setRecientes(l.slice(0, 3)))} />
+          <p><Link to="/inspecciones">Ver todas las inspecciones</Link></p>
         </section>
       )}
     </div>

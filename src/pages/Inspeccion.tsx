@@ -4,12 +4,14 @@ import { borrar, guardar, obtener, type Inspeccion } from "../store/inspecciones
 import { obtenerDia } from "../modules/registro";
 import Asistente from "../components/Asistente";
 import Checklist from "../components/Checklist";
+import ConfirmarDialogo from "../components/ConfirmarDialogo";
 
 export default function InspeccionPagina() {
   const { id } = useParams();
   const nav = useNavigate();
   const [insp, setInsp] = useState<Inspeccion | null>(null);
   const [estado, setEstado] = useState("");
+  const [confirmando, setConfirmando] = useState(false);
   const temporizador = useRef<number>(undefined);
 
   useEffect(() => {
@@ -69,13 +71,26 @@ export default function InspeccionPagina() {
       <div className="acciones barra-final">
         <button onClick={async () => (await import("../report/pdf")).generarReporte(insp, dia)}>Descargar reporte PDF</button>
         <Link className="boton btn-sec" to="/inspecciones">Volver a la lista</Link>
-        <button className="btn-peligro" onClick={async () => {
-          if (confirm("¿Borrar esta inspección del dispositivo? No se puede deshacer.")) {
-            await borrar(insp.id);
-            nav("/inspecciones");
-          }
-        }}>Borrar</button>
+        <button className="btn-peligro" onClick={() => setConfirmando(true)}>Borrar</button>
       </div>
+
+      <ConfirmarDialogo
+        abierto={confirmando}
+        titulo="¿Borrar esta inspección?"
+        mensaje={
+          <>
+            <p><b>{insp.obra || "Obra sin nombre"}</b> · Día {insp.dia} · {insp.elemento || "sin elemento"}</p>
+            <p>Se borrará de este dispositivo con su checklist, fotos y notas. No se puede deshacer.</p>
+          </>
+        }
+        onCancelar={() => setConfirmando(false)}
+        onConfirmar={async () => {
+          window.clearTimeout(temporizador.current); // que un guardado pendiente no la vuelva a crear
+          setConfirmando(false);
+          await borrar(insp.id);
+          nav("/inspecciones");
+        }}
+      />
     </div>
   );
 }
