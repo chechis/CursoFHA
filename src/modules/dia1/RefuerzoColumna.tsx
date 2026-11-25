@@ -65,11 +65,17 @@ const ICONO: Record<Requisito["estado"], string> = { cumple: "✓", "no-cumple":
 
 export default function RefuerzoColumna() {
   const { modo } = useModo();
-  const [marco, setMarco] = useState<TipoMarco>("especial");
-  // lu puede llegar desde la calculadora de columna corta del Día 2 (?lu=230)
+  // datos que pueden llegar desde otros días: ?lu=230 (Día 2) o la columna completa (Día 4)
   const [params] = useSearchParams();
-  const luInicial = Number(params.get("lu"));
-  const [d, setD] = useState<DatosColumna>(luInicial > 0 ? { lu: luInicial } : {});
+  const [marco, setMarco] = useState<TipoMarco>(() => (MARCOS.some((m) => m.id === params.get("marco")) ? (params.get("marco") as TipoMarco) : "especial"));
+  const [d, setD] = useState<DatosColumna>(() => {
+    const ini: DatosColumna = {};
+    for (const k of ["lu", "b", "h", "fc", "nBarras", "varilla"] as const) {
+      const v = Number(params.get(k));
+      if (v > 0) ini[k] = v;
+    }
+    return ini;
+  });
   const set = (k: Clave) => (v: DatosColumna[Clave] | undefined) => setD((x) => ({ ...x, [k]: v }));
 
   const sismico = marco !== "ordinario";

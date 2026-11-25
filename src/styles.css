@@ -313,3 +313,18 @@ textarea { resize: vertical; }
 .tabla-suelos { width: 100%; }
 .tabla-suelos td:nth-child(2) { white-space: nowrap; }
 .tabla-pilotes td small { display: block; color: var(--suave); font-size: 0.8rem; }
+
+/* ---------- día 4 ---------- */
+.editor-armado { background: var(--fondo); border-radius: 10px; padding: 0.6rem 0.8rem; margin-bottom: 0.6rem; }
+.editor-armado h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.fila-armado { display: grid; grid-template-columns: 4rem 4.5rem 1fr; gap: 0.4rem; align-items: center; margin-bottom: 0.3rem; font-size: 0.9rem; color: var(--suave); }
+.porticos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin-bottom: 0.6rem; }
+.portico { margin: 0; background: #fff; border: 1.5px solid var(--linea); border-radius: 10px; padding: 0.4rem; }
+.portico svg { width: 100%; height: auto; display: block; }
+.portico figcaption { text-align: center; font-weight: 700; color: var(--oscuro); font-size: 0.9rem; }
+
+/* Día 4: lista de requisitos compacta dentro de las tarjetas */
+.lista-requisitos.compacta li { font-size: 0.85rem; padding: 0.45rem 0.5rem; }
+.lista-requisitos.compacta .articulo { white-space: normal; }
+/* botón secundario activo (caso del curso, suelo elegido, escenario) en cualquier simulador */
+.btn-sec.activo { border-color: var(--naranja); background: #fff4ea; color: var(--oscuro); box-shadow: inset 0 0 0 1px var(--naranja); }

@@ -5,6 +5,7 @@ import SimuladorPlanta from "./dia2/SimuladorPlanta";
 import ColumnaCorta from "./dia2/ColumnaCorta";
 import SimuladorZapata from "./dia3/SimuladorZapata";
 import SimuladorPilotes from "./dia3/SimuladorPilotes";
+import SimuladorMarco from "./dia4/SimuladorMarco";
 
 function arbol(inicio: string, nodos: NodoDecision[]): ArbolDecision {
   return { inicio, nodos: Object.fromEntries(nodos.map((n) => [n.id, n])) };
@@ -125,9 +126,9 @@ const dia4: ModuloDia = {
   resumen: "Varillas No. 6 en lugar de No. 5 en las vigas: «le estoy regalando acero».",
   software: "ETABS (pushover)",
   fecha: "Jueves 10 de diciembre de 2026",
-  estado: "parcial",
-  herramientas: [],
-  pendientes: ["Relación columna/viga con el acero real (≥ 1.2)", "Mecanismo de colapso: rótulas en vigas o piso blando"],
+  estado: "listo",
+  herramientas: [{ id: "marco", nombre: "Columna fuerte – viga débil", componente: SimuladorMarco }],
+  pendientes: [],
   arbol: arbol("inicio", [
     { id: "inicio", tipo: "accion", texto: "Revisar el armado de vigas antes de colar.", siguiente: "p1" },
     { id: "p1", tipo: "pregunta", texto: "¿Coincide con los planos (número, diámetro y posición)?", si: "ok1", no: "a1" },
@@ -136,7 +137,7 @@ const dia4: ModuloDia = {
     { id: "p2", tipo: "pregunta", texto: "¿Ya se coló?", si: "a2", no: "ok2" },
     { id: "ok2", tipo: "resultado", texto: "Corregir el armado antes de colar.", gravedad: "ok" },
     { id: "a2", tipo: "accion", texto: "Revisión del calculista con el acero real.", siguiente: "p3" },
-    { id: "p3", tipo: "pregunta", texto: "¿Cumple columna fuerte – viga débil (≥ 1.2) y el corte?", si: "ok3", no: "fin" },
+    { id: "p3", tipo: "pregunta", texto: "¿Cumple columna fuerte – viga débil (≥ 1.2) y el corte?", ayuda: "El simulador compara el armado de planos con el colocado: relación columna/viga, corte, fuerza en el nudo y mecanismo de colapso.", herramienta: "marco", si: "ok3", no: "fin" },
     { id: "ok3", tipo: "resultado", texto: "Aceptar con planos actualizados.", gravedad: "alerta" },
     { id: "fin", tipo: "resultado", texto: "Encamisar columnas o reconstruir la viga.", gravedad: "alto" },
   ]),
