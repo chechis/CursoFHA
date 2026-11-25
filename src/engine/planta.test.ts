@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analizarPlanta, columnaCorta, factorAx, PLANTA_CURSO, type Planta } from "./planta";
+import { analizarPlanta, columnaCorta, columnasCortas, factorAx, PLANTA_CURSO, type Planta } from "./planta";
 
 // Valores del caso del curso (Día 2), calculados aparte en Python con E = 2.53e6 t/m²
 const conMuro: Planta = { ...PLANTA_CURSO, muros: [{ dir: "x", eje: 0, vano: 0 }] };
@@ -58,6 +58,29 @@ describe("Torsión: Ax y promedio algebraico", () => {
     expect(r.X.relacion).toBeCloseTo(Math.max(Math.abs(b0), Math.abs(b1)) / Math.abs((b0 + b1) / 2), 10);
     expect(r.X.clasificacion).toBe("extrema");
     expect(r.X.Ax).toBeGreaterThan(1);
+  });
+});
+
+describe("Antepechos en la planta", () => {
+  const ant = (alt: number): Planta => ({ ...PLANTA_CURSO, muros: [{ dir: "x", eje: 0, vano: 0, altura: alt }] });
+  it("un antepecho de 1.2 m en 3.5 m hace sus 2 columnas 3.5 veces más rígidas en X", () => {
+    const c = columnasCortas(ant(1.2 / 3.5));
+    expect(c.get("0,0")!.fx).toBeCloseTo(3.52, 2);
+    expect(c.get("1,0")!.fx).toBeCloseTo(3.52, 2);
+    expect(c.get("0,0")!.fy).toBe(1);
+  });
+  it("mueve el CR hacia el antepecho, menos que un muro completo", () => {
+    const rA = analizarPlanta(ant(1.2 / 3.5)), rM = analizarPlanta(conMuro);
+    expect(rA.CR[1]).toBeLessThan(9 - 0.5);
+    expect(rA.CR[1]).toBeGreaterThan(rM.CR[1]);
+    expect(rA.X.relacion).toBeGreaterThan(1.05);
+    expect(rA.X.cortanteMuros).toBe(0);
+  });
+  it("medio hueco: la mitad elegida cambia el CM", () => {
+    const arriba = analizarPlanta({ ...PLANTA_CURSO, huecos: [{ i: 1, j: 1, fraccion: 0.5, lado: "arriba" }] });
+    const abajo = analizarPlanta({ ...PLANTA_CURSO, huecos: [{ i: 1, j: 1, fraccion: 0.5, lado: "abajo" }] });
+    expect(arriba.CM[1]).toBeLessThan(9);
+    expect(abajo.CM[1]).toBeGreaterThan(9);
   });
 });
 

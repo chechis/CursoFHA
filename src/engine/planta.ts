@@ -9,13 +9,14 @@ export interface Muro {
   dir: "x" | "y"; // "x": muro sobre un eje horizontal, resiste fuerza en X; "y": sobre un eje vertical, resiste en Y
   eje: number; // índice del eje de la cuadrícula sobre el que está (0..ny para dir x; 0..nx para dir y)
   vano: number; // índice del vano a lo largo del eje
-  altura?: number; // fracción de la altura del piso (1 = muro completo); < 1 forma columna corta (no se modela aquí)
+  altura?: number; // fracción de la altura del piso (1 = muro completo); < 1 es un antepecho que acorta las dos columnas del tramo
 }
 
 export interface Hueco {
   i: number; // vano en X
   j: number; // vano en Y
-  fraccion: 0.5 | 1; // medio vano (la mitad hacia el borde exterior) o vano completo
+  fraccion: 0.5 | 1; // medio vano o vano completo
+  lado?: "arriba" | "abajo"; // qué mitad (en Y) ocupa el medio vano; sin dato: la mitad hacia el borde exterior
 }
 
 export interface Planta {
@@ -82,6 +83,33 @@ export function rigidezMuro(L: number, p: Planta): number {
   return 1 / (p.h ** 3 / (12 * p.Em * I) + (1.2 * p.h) / (Gm * A));
 }
 
+/** Mitad que ocupa un medio hueco: la elegida o, por defecto, la que da al borde exterior en Y. */
+export function mitadArriba(hu: Hueco, p: Planta): boolean {
+  if (hu.lado) return hu.lado === "arriba";
+  return (hu.j + 0.5) * p.Ly >= (p.ny * p.Ly) / 2;
+}
+
+/** Columnas acortadas por antepechos: factor de rigidez (H/libre)³ por columna y dirección. */
+export function columnasCortas(p: Planta): Map<string, { fx: number; fy: number }> {
+  const out = new Map<string, { fx: number; fy: number }>();
+  const marcar = (i: number, j: number, dir: "x" | "y", alt: number) => {
+    const f = (1 / Math.max(0.1, 1 - alt)) ** 3;
+    const k = `${i},${j}`;
+    const c = out.get(k) ?? { fx: 1, fy: 1 };
+    if (dir === "x") c.fx = Math.max(c.fx, f);
+    else c.fy = Math.max(c.fy, f);
+    out.set(k, c);
+  };
+  for (const m of p.muros) {
+    const alt = m.altura ?? 1;
+    if (alt >= 1 || alt <= 0) continue;
+    // un antepecho sobre un eje en X restringe a sus dos columnas cuando se mueven en X
+    if (m.dir === "x") { marcar(m.vano, m.eje, "x", alt); marcar(m.vano + 1, m.eje, "x", alt); }
+    else { marcar(m.eje, m.vano, "y", alt); marcar(m.eje, m.vano + 1, "y", alt); }
+  }
+  return out;
+}
+
 /** Rectángulos de masa: la losa completa menos los huecos (área negativa). */
 function rectangulos(p: Planta) {
   const W = p.nx * p.Lx, H = p.ny * p.Ly;
@@ -91,7 +119,7 @@ function rectangulos(p: Planta) {
     if (hu.fraccion === 1) r.push({ a: -p.Lx * p.Ly, x: x0 + p.Lx / 2, y: y0 + p.Ly / 2, bx: p.Lx, by: p.Ly });
     else {
       // medio vano, la mitad más lejana al centro de la planta en Y
-      const arriba = y0 + p.Ly / 2 >= H / 2;
+      const arriba = mitadArriba(hu, p);
       const yc = arriba ? y0 + (3 * p.Ly) / 4 : y0 + p.Ly / 4;
       r.push({ a: (-p.Lx * p.Ly) / 2, x: x0 + p.Lx / 2, y: yc, bx: p.Lx, by: p.Ly / 2 });
     }
@@ -162,9 +190,14 @@ export function analizarPlanta(p: Planta): ResultadoPlanta {
   // elementos resistentes (x, y, kx, ky, esMuro)
   const kc = rigidezColumna(p);
   const el: { x: number; y: number; kx: number; ky: number; muro: boolean }[] = [];
-  for (let i = 0; i <= p.nx; i++) for (let j = 0; j <= p.ny; j++) el.push({ x: i * p.Lx, y: j * p.Ly, kx: kc, ky: kc, muro: false });
+  const cortas = columnasCortas(p);
+  for (let i = 0; i <= p.nx; i++)
+    for (let j = 0; j <= p.ny; j++) {
+      const f = cortas.get(`${i},${j}`) ?? { fx: 1, fy: 1 };
+      el.push({ x: i * p.Lx, y: j * p.Ly, kx: kc * f.fx, ky: kc * f.fy, muro: false });
+    }
   for (const m of p.muros) {
-    if ((m.altura ?? 1) < 1) continue; // un antepecho no se modela como muro completo
+    if ((m.altura ?? 1) < 1) continue; // el antepecho no es muro: ya se tomó en cuenta acortando sus columnas
     if (m.dir === "x") el.push({ x: (m.vano + 0.5) * p.Lx, y: m.eje * p.Ly, kx: rigidezMuro(p.Lx, p), ky: 0, muro: true });
     else el.push({ x: m.eje * p.Lx, y: (m.vano + 0.5) * p.Ly, kx: 0, ky: rigidezMuro(p.Ly, p), muro: true });
   }

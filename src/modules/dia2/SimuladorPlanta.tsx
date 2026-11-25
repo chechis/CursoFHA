@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { analizarPlanta, PLANTA_CURSO, type Hueco, type Muro, type Planta } from "../../engine/planta";
+import { analizarPlanta, columnasCortas, mitadArriba, PLANTA_CURSO, type Hueco, type Muro, type Planta } from "../../engine/planta";
 import EtiquetaCalculo from "../../components/EtiquetaCalculo";
 import { useModo } from "../../modo";
 import CampoNumero from "../../components/CampoNumero";
@@ -9,7 +9,16 @@ const ESCENARIOS: { nombre: string; muros: Muro[]; huecos: Hueco[] }[] = [
   { nombre: "Muro en una esquina", muros: [{ dir: "x", eje: 0, vano: 0 }], huecos: [] },
   { nombre: "Muro + hueco opuesto", muros: [{ dir: "x", eje: 0, vano: 0 }], huecos: [{ i: 2, j: 2, fraccion: 0.5 }] },
   { nombre: "Dos muros simétricos", muros: [{ dir: "x", eje: 0, vano: 0 }, { dir: "x", eje: 3, vano: 2 }], huecos: [] },
+  { nombre: "Antepechos en un borde", muros: [0, 1, 2].map((v) => ({ dir: "x" as const, eje: 0, vano: v, altura: 1.2 / 3.5 })), huecos: [] },
 ];
+
+/** Firma de muros y huecos, para saber si la planta es exactamente un escenario del curso. */
+const firma = (muros: Muro[], huecos: Hueco[]) =>
+  JSON.stringify([
+    muros.map((m) => `${m.dir}${m.eje}-${m.vano}-${(m.altura ?? 1).toFixed(3)}`).sort(),
+    huecos.map((h) => `${h.i}-${h.j}-${h.fraccion}-${h.lado ?? ""}`).sort(),
+  ]);
+const GEOMETRIA: (keyof Planta)[] = ["nx", "ny", "Lx", "Ly", "h", "bCol", "fc", "carga", "tMuro", "Em"];
 
 const CLASE = { regular: "Regular", irregular: "Irregular", extrema: "Irregular extrema" } as const;
 
@@ -30,6 +39,12 @@ export default function SimuladorPlanta() {
   const [p, setP] = useState<Planta>({ ...PLANTA_CURSO, muros: ESCENARIOS[1].muros, huecos: [] });
   const r = useMemo(() => analizarPlanta(p), [p]);
   const set = (c: Partial<Planta>) => setP({ ...p, ...c });
+  const [hAnt, setHAnt] = useState(1.2); // altura de los antepechos (m)
+  const fraccionAnt = (h: number, ha: number) => Math.min(0.9, ha / h);
+  const cortas = columnasCortas(p);
+  const escenarioActivo = ESCENARIOS.find(
+    (e) => GEOMETRIA.every((k) => p[k] === PLANTA_CURSO[k]) && firma(e.muros, e.huecos) === firma(p.muros, p.huecos),
+  )?.nombre;
 
   // dibujo
   const W = p.nx * p.Lx, H = p.ny * p.Ly;
@@ -38,13 +53,25 @@ export default function SimuladorPlanta() {
   const X = (x: number) => pad + x * esc;
   const Y = (y: number) => pad + (H - y) * esc;
 
-  const hayMuro = (m: Muro) => p.muros.some((q) => q.dir === m.dir && q.eje === m.eje && q.vano === m.vano);
-  const alternarMuro = (m: Muro) => set({ muros: hayMuro(m) ? p.muros.filter((q) => !(q.dir === m.dir && q.eje === m.eje && q.vano === m.vano)) : [...p.muros, m] });
+  const mismo = (q: Muro, m: Muro) => q.dir === m.dir && q.eje === m.eje && q.vano === m.vano;
+  const muroEn = (m: Muro) => p.muros.find((q) => mismo(q, m));
+  // ciclo al tocar un tramo: sin muro → muro completo → antepecho → sin muro
+  const alternarMuro = (m: Muro) => {
+    const q = muroEn(m);
+    const resto = p.muros.filter((x) => !mismo(x, m));
+    if (!q) set({ muros: [...resto, m] });
+    else if ((q.altura ?? 1) >= 1) set({ muros: [...resto, { ...m, altura: fraccionAnt(p.h, hAnt) }] });
+    else set({ muros: resto });
+  };
+  // al cambiar la altura del piso o de los antepechos, recalcular la fracción de todos los antepechos
+  const conAntepechos = (muros: Muro[], h: number, ha: number) => muros.map((q) => ((q.altura ?? 1) < 1 ? { ...q, altura: fraccionAnt(h, ha) } : q));
   const huecoEn = (i: number, j: number) => p.huecos.find((h) => h.i === i && h.j === j);
   const alternarHueco = (i: number, j: number) => {
     const h = huecoEn(i, j);
     const resto = p.huecos.filter((q) => !(q.i === i && q.j === j));
-    if (!h) set({ huecos: [...resto, { i, j, fraccion: 0.5 }] });
+    // ciclo: sin hueco → mitad superior → mitad inferior → vano completo → sin hueco
+    if (!h) set({ huecos: [...resto, { i, j, fraccion: 0.5, lado: "arriba" }] });
+    else if (h.fraccion === 0.5 && mitadArriba(h, p)) set({ huecos: [...resto, { i, j, fraccion: 0.5, lado: "abajo" }] });
     else if (h.fraccion === 0.5) set({ huecos: [...resto, { i, j, fraccion: 1 }] });
     else set({ huecos: resto });
   };
@@ -66,15 +93,17 @@ export default function SimuladorPlanta() {
         <h3>Escenarios</h3>
         <div className="escenarios">
           {ESCENARIOS.map((e) => (
-            <button key={e.nombre} className="btn-sec" onClick={() => set({ ...PLANTA_CURSO, muros: e.muros, huecos: e.huecos })}>{e.nombre}</button>
+            <button key={e.nombre} className={`btn-sec ${escenarioActivo === e.nombre ? "activo" : ""}`} aria-pressed={escenarioActivo === e.nombre} onClick={() => { setHAnt(1.2); set({ ...PLANTA_CURSO, muros: e.muros, huecos: e.huecos }); }}>{e.nombre}</button>
           ))}
         </div>
+        {modo === "clase" && <p className="ayuda">{escenarioActivo ? `Caso del curso: ${escenarioActivo}` : "Planta modificada: toca un escenario para volver al caso del curso."}</p>}
         <h3>Geometría</h3>
         <Num etiqueta="Vanos en X" valor={p.nx} min={1} max={5} paso={1} onCambio={(v) => set(recortar(p, Math.round(v), p.ny))} />
         <Num etiqueta="Vanos en Y" valor={p.ny} min={1} max={5} paso={1} onCambio={(v) => set(recortar(p, p.nx, Math.round(v)))} />
         <Num etiqueta="Luz en X" valor={p.Lx} min={3} max={10} paso={0.5} unidad="m" onCambio={(v) => set({ Lx: v })} />
         <Num etiqueta="Luz en Y" valor={p.Ly} min={3} max={10} paso={0.5} unidad="m" onCambio={(v) => set({ Ly: v })} />
-        <Num etiqueta="Altura de piso" valor={p.h} min={2.5} max={5} paso={0.1} unidad="m" onCambio={(v) => set({ h: v })} />
+        <Num etiqueta="Altura de piso" valor={p.h} min={2.5} max={5} paso={0.1} unidad="m" onCambio={(v) => set({ h: v, muros: conAntepechos(p.muros, v, hAnt) })} />
+        <Num etiqueta="Altura de antepechos" valor={hAnt} min={0.6} max={2} paso={0.1} unidad="m" onCambio={(v) => { setHAnt(v); set({ muros: conAntepechos(p.muros, p.h, v) }); }} />
         <Num etiqueta="Columna (lado)" valor={Math.round(p.bCol * 100)} min={25} max={80} paso={5} unidad="cm" onCambio={(v) => set({ bCol: v / 100 })} />
         <h3>Materiales</h3>
         <Num etiqueta="f'c columnas" valor={p.fc} min={210} max={420} paso={10} unidad="kg/cm²" onCambio={(v) => set({ fc: v })} />
@@ -84,13 +113,13 @@ export default function SimuladorPlanta() {
       </div>
 
       <div className="panel-resultados">
-        <p className="ayuda">Toca un tramo entre columnas para poner o quitar un muro. Toca un vano para abrir un hueco (medio vano → vano completo → sin hueco).</p>
+        <p className="ayuda">Toca un tramo entre columnas: muro completo → antepecho → nada. Toca un vano: hueco en la mitad superior → mitad inferior → vano completo → nada.</p>
         <svg viewBox={`0 0 ${svgW} ${svgH}`} className="planta" role="img" aria-label={`Planta de ${p.nx} por ${p.ny} vanos con ${p.muros.length} muros y ${p.huecos.length} huecos`}>
           <rect x={X(0)} y={Y(H)} width={W * esc} height={H * esc} fill="#EEF0F2" />
           {Array.from({ length: p.nx }, (_, i) =>
             Array.from({ length: p.ny }, (_, j) => {
               const h = huecoEn(i, j);
-              const arriba = (j + 0.5) * p.Ly >= H / 2;
+              const arriba = h ? mitadArriba(h, p) : false;
               let hy = j * p.Ly, hh = p.Ly;
               if (h?.fraccion === 0.5) { hh = p.Ly / 2; hy = arriba ? j * p.Ly + p.Ly / 2 : j * p.Ly; }
               return (
@@ -104,16 +133,24 @@ export default function SimuladorPlanta() {
           )}
           {segmentos.map((m) => {
             const c = segCoords(m);
-            const activo = hayMuro(m);
+            const q = muroEn(m);
+            const antepecho = q !== undefined && (q.altura ?? 1) < 1;
             return (
               <g key={`${m.dir}${m.eje}-${m.vano}`} className="tramo" onClick={() => alternarMuro(m)}>
-                <line {...c} stroke="transparent" strokeWidth={22} />
-                <line {...c} stroke={activo ? "#E8730C" : "#B8C2CB"} strokeWidth={activo ? 12 : 2} strokeDasharray={activo ? undefined : "5 5"} />
+                <title>{!q ? "Sin muro" : antepecho ? "Antepecho (columna corta)" : "Muro completo"}</title>
+                <line {...c} className="zona-tactil" stroke="transparent" strokeWidth={22} />
+                <line {...c}
+                  stroke={!q ? "#B8C2CB" : antepecho ? "#F2B134" : "#E8730C"}
+                  strokeWidth={!q ? 2 : antepecho ? 7 : 12}
+                  strokeDasharray={!q ? "5 5" : antepecho ? "10 4" : undefined} />
               </g>
             );
           })}
           {Array.from({ length: p.nx + 1 }, (_, i) =>
-            Array.from({ length: p.ny + 1 }, (_, j) => <rect key={`k${i}-${j}`} x={X(i * p.Lx) - 7} y={Y(j * p.Ly) - 7} width={14} height={14} fill="#2E3A46" pointerEvents="none" />),
+            Array.from({ length: p.ny + 1 }, (_, j) => {
+              const corta = cortas.has(`${i},${j}`);
+              return <rect key={`k${i}-${j}`} x={X(i * p.Lx) - 7} y={Y(j * p.Ly) - 7} width={14} height={14} fill={corta ? "#C0392B" : "#2E3A46"} stroke={corta ? "#fff" : "none"} strokeWidth={2} pointerEvents="none" />;
+            }),
           )}
           <line x1={X(r.CM[0])} y1={Y(r.CM[1])} x2={X(r.CR[0])} y2={Y(r.CR[1])} stroke="#C0392B" strokeWidth={2} strokeDasharray="4 3" pointerEvents="none" />
           <circle cx={X(r.CM[0])} cy={Y(r.CM[1])} r={9} fill="#2E3A46" stroke="#fff" strokeWidth={2} pointerEvents="none" />
@@ -123,7 +160,17 @@ export default function SimuladorPlanta() {
           <text x={X(W / 2)} y={svgH - 10} textAnchor="middle" className="txt-cota">{W.toFixed(1)} m</text>
           <text x={14} y={Y(H / 2)} textAnchor="middle" className="txt-cota" transform={`rotate(-90 14 ${Y(H / 2)})`}>{H.toFixed(1)} m</text>
         </svg>
+        <p className="leyenda-planta">
+          <span><i className="ley-muro" /> Muro</span>
+          <span><i className="ley-ante" /> Antepecho</span>
+          <span><i className="ley-corta" /> Columna corta{cortas.size ? ` (${cortas.size})` : ""}</span>
+        </p>
         <EtiquetaCalculo info={r.ref} />
+        {cortas.size > 0 && (
+          <p className="aviso">
+            {cortas.size} columna{cortas.size > 1 ? "s" : ""} acortada{cortas.size > 1 ? "s" : ""} por antepechos: hasta ×{Math.max(...[...cortas.values()].flatMap((c) => [c.fx, c.fy])).toFixed(1)} más rígida{cortas.size > 1 ? "s" : ""} en esa dirección. Atraen más cortante: revísalas en la pestaña «Columna corta».
+          </p>
+        )}
 
         <div className="datos">
           <div className="dato"><b>({r.CM[0].toFixed(2)}, {r.CM[1].toFixed(2)})</b><span>Centro de masa (m)</span></div>
