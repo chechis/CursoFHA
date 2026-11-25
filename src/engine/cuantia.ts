@@ -11,7 +11,7 @@ export interface RevisionCuantia {
   ref: Referencia;
 }
 
-/** Límites de cuantía longitudinal en columnas (ACI 318, 10.6.1.1 y 18.7.4.1). */
+/** Límites de cuantía longitudinal en columnas (ACI 318-19, 10.6.1.1 y 18.7.4.1). */
 export function revisarCuantia(cuantia: number): RevisionCuantia {
   const p = cuantia * 100;
   let zona: ZonaCuantia;
@@ -38,6 +38,6 @@ export function revisarCuantia(cuantia: number): RevisionCuantia {
     cumpleGeneral: p >= 1 && p <= 8,
     cumpleSismica: p >= 1 && p <= 6,
     mensaje,
-    ref: { etiqueta: "normativa", fuente: "ACI 318, 10.6.1.1 y 18.7.4.1 (el ≤ 4 % es práctica recomendada)" },
+    ref: { etiqueta: "normativa", fuente: "ACI 318-19, 10.6.1.1 y 18.7.4.1 (el ≤ 4 % es práctica recomendada)" },
   };
 }

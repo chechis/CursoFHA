@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
@@ -25,4 +26,9 @@ export default defineConfig({
       },
     }),
   ],
+  test: {
+    // En Windows, VS Code abre la carpeta como "c:\" y Vitest carga dos copias de sí mismo
+    // con los pools "forks"/"threads". "vmThreads" evita el problema.
+    pool: "vmThreads",
+  },
 });

@@ -1,7 +1,7 @@
 import type { Referencia } from "./tipos";
 
 /**
- * Criterios de aceptación de resistencia del concreto (ACI 318, sección 26.12).
+ * Criterios de aceptación de resistencia del concreto (ACI 318-19, sección 26.12).
  * Unidades: kg/cm².
  */
 
@@ -39,7 +39,7 @@ export function aceptarCilindros(fc: number, ensayos: number[]): ResultadoCilind
     criterioB,
     limiteIndividual,
     ensayosBajos,
-    ref: { etiqueta: "normativa", fuente: "ACI 318, 26.12.3.1" },
+    ref: { etiqueta: "normativa", fuente: "ACI 318-19, 26.12.3.1" },
     nota,
   };
 }
@@ -71,7 +71,7 @@ export function aceptarNucleos(fc: number, nucleos: number[]): ResultadoNucleos 
     minimo,
     limitePromedio,
     limiteIndividual,
-    ref: { etiqueta: "normativa", fuente: "ACI 318, 26.12.6.1" },
+    ref: { etiqueta: "normativa", fuente: "ACI 318-19, 26.12.6.1" },
     nota: nucleos.length < 3 ? "La norma pide al menos 3 núcleos por zona dudosa." : undefined,
   };
 }

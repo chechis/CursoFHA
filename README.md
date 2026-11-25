@@ -15,7 +15,7 @@ Funciona en computadora y celular, también sin internet, y guarda las inspeccio
 
 - **Modo Clase:** letra grande y botón para cargar el caso del curso (280 → 210 kg/cm²).
 - **Modo Campo:** inspecciones con datos de la visita, asistente, checklist con fotos y reporte PDF para bitácora.
-- Cada resultado lleva su etiqueta: **Verificación normativa** (ACI 318, con pruebas automáticas) o **Didáctico** (modelo simplificado).
+- Cada resultado lleva su etiqueta: **Verificación normativa** (ACI 318-19, con pruebas automáticas) o **Didáctico** (modelo simplificado).
 
 ## Cómo correrla en VS Code
 
@@ -37,7 +37,7 @@ Para instalarla en el celular hay que publicarla con HTTPS (por ejemplo GitHub P
 ```
 src/
   engine/           motor de cálculo, funciones puras y pruebas (Vitest)
-    columna.ts        diagrama de interacción P‑M con φ (ACI 318, cap. 22 y Tabla 21.2.2)
+    columna.ts        diagrama de interacción P‑M con φ (ACI 318-19, cap. 22 y Tabla 21.2.2)
     aceptacion.ts     criterios de cilindros (26.12.3.1) y núcleos (26.12.6.1)
     cuantia.ts        límites de cuantía (10.6.1.1 y 18.7.4.1)
     engine.test.ts    pruebas contra los valores del curso

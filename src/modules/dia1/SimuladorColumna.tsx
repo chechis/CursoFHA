@@ -26,11 +26,26 @@ const COLORES = ["#C0392B", "#F2B134", "#2E8B57", "#5B6B7A", "#8E44AD", "#1F77B4
 
 function Campo(props: { etiqueta: string; valor: number; min: number; max: number; paso: number; unidad?: string; onCambio: (v: number) => void }) {
   const { etiqueta, valor, min, max, paso, unidad, onCambio } = props;
+  // Texto mientras se escribe: solo se aplica si es un número dentro de [min, max];
+  // al salir del campo vuelve al último valor válido (evita b = 0, campos vacíos, etc.).
+  const [texto, setTexto] = useState<string | null>(null);
   return (
     <label className="campo">
       <span>{etiqueta}</span>
-      <input type="range" min={min} max={max} step={paso} value={valor} onChange={(e) => onCambio(Number(e.target.value))} />
-      <input type="number" min={min} max={max} step={paso} value={valor} onChange={(e) => onCambio(Number(e.target.value))} />
+      <input type="range" min={min} max={max} step={paso} value={valor} onChange={(e) => { setTexto(null); onCambio(Number(e.target.value)); }} />
+      <input
+        type="number"
+        min={min}
+        max={max}
+        step={paso}
+        value={texto ?? valor}
+        onChange={(e) => {
+          setTexto(e.target.value);
+          const v = Number(e.target.value);
+          if (e.target.value.trim() !== "" && Number.isFinite(v) && v >= min && v <= max) onCambio(v);
+        }}
+        onBlur={() => setTexto(null)}
+      />
       {unidad && <small>{unidad}</small>}
     </label>
   );
@@ -71,6 +86,9 @@ export default function SimuladorColumna() {
   const set = (c: Partial<SeccionColumna>) => setS({ ...s, ...c });
   const pct = (a: number, b: number) => `${b >= a ? "+" : "−"}${Math.abs(Math.round((b / a - 1) * 100))} %`;
   const raiz = Math.sqrt(fcReal / s.fc);
+  // Recubrimiento al centro recomendado: 4 cm libres (ACI 318-19, 20.5.1.3.1) + estribo No. 3 + media varilla
+  const db = Math.sqrt((4 * AREA_VARILLA[s.varilla]) / Math.PI);
+  const recMin = 4 + 0.95 + db / 2;
 
   return (
     <div className="simulador">
@@ -80,6 +98,11 @@ export default function SimuladorColumna() {
         <Campo etiqueta="Ancho b" valor={s.b} min={20} max={100} paso={5} unidad="cm" onCambio={(v) => set({ b: v })} />
         <Campo etiqueta="Peralte h" valor={s.h} min={20} max={100} paso={5} unidad="cm" onCambio={(v) => set({ h: v })} />
         <Campo etiqueta="Recubrimiento al centro" valor={s.recubrimiento} min={4} max={10} paso={0.5} unidad="cm" onCambio={(v) => set({ recubrimiento: v })} />
+        {s.recubrimiento < recMin - 1e-9 && (
+          <p className="aviso">
+            Menor a {recMin.toFixed(1)} cm: no alcanza los 4 cm libres de ACI 318-19 (20.5.1.3.1) con estribo No. 3 y varilla No. {s.varilla}.
+          </p>
+        )}
         <label className="campo">
           <span>Varilla</span>
           <select value={s.varilla} onChange={(e) => set({ varilla: Number(e.target.value) })}>
@@ -89,7 +112,12 @@ export default function SimuladorColumna() {
         <Campo etiqueta="Varillas por cara" valor={s.barrasPorCara} min={2} max={8} paso={1} onCambio={(v) => set({ barrasPorCara: v })} />
         <Campo etiqueta="Intermedias por lado" valor={s.barrasIntermedias} min={0} max={6} paso={1} onCambio={(v) => set({ barrasIntermedias: v })} />
         <h3>Concreto y acero</h3>
-        <Campo etiqueta="f'c de diseño" valor={s.fc} min={140} max={420} paso={5} unidad="kg/cm²" onCambio={(v) => set({ fc: v })} />
+        <Campo etiqueta="f'c de diseño" valor={s.fc} min={175} max={420} paso={5} unidad="kg/cm²" onCambio={(v) => set({ fc: v })} />
+        {s.fc < 210 && (
+          <p className="aviso">
+            En marcos especiales (zona sísmica) ACI 318-19 pide f'c ≥ 210 kg/cm² (Tabla 19.2.1.1). El mínimo general es 175 kg/cm².
+          </p>
+        )}
         <Campo etiqueta="f'c real (ensayos)" valor={fcReal} min={100} max={420} paso={5} unidad="kg/cm²" onCambio={setFcReal} />
         <Campo etiqueta="fy" valor={s.fy} min={2800} max={5000} paso={100} unidad="kg/cm²" onCambio={(v) => set({ fy: v })} />
         {modo === "clase" && (

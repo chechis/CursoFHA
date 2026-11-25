@@ -8,7 +8,7 @@ export default function Acerca() {
       </p>
       <h2>Cómo leer los resultados</h2>
       <ul>
-        <li><span className="etiqueta etiqueta-normativa">Verificación normativa</span> Revisiones según ACI 318, comprobadas con pruebas automáticas contra casos resueltos.</li>
+        <li><span className="etiqueta etiqueta-normativa">Verificación normativa</span> Revisiones según ACI 318-19, comprobadas con pruebas automáticas contra casos resueltos.</li>
         <li><span className="etiqueta etiqueta-didactica">Didáctico</span> Modelos simplificados para entender el comportamiento. No son una revisión de diseño.</li>
       </ul>
       <h2>Aviso</h2>

@@ -1,13 +1,13 @@
 /**
  * Etiqueta que acompaña a cada resultado de la app.
- * - "normativa": verificación según ACI 318, con pruebas automáticas contra casos resueltos.
+ * - "normativa": verificación según ACI 318-19, con pruebas automáticas contra casos resueltos.
  * - "didactica": modelo simplificado para entender el comportamiento; no es una revisión de diseño.
  */
 export type Etiqueta = "normativa" | "didactica";
 
 export interface Referencia {
   etiqueta: Etiqueta;
-  /** Norma y sección, p. ej. "ACI 318, 26.12.3.1" */
+  /** Norma y sección, p. ej. "ACI 318-19, 26.12.3.1" */
   fuente: string;
 }
 

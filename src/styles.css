@@ -68,6 +68,7 @@ textarea { resize: vertical; }
 .tarjeta-dia .num, .dia-cab .num { color: var(--naranja); font-weight: 700; margin: 0 0 0.3rem; font-size: 0.9rem; }
 .tarjeta-dia .tema, .dia-cab .tema { color: var(--suave); font-weight: 600; margin-top: -0.3rem; }
 .tarjeta-dia .acciones { margin-top: auto; padding-top: 0.6rem; }
+.aviso { font-size: 0.85rem; color: #8a5a00; background: #fff4dc; padding: 0.4rem 0.6rem; border-radius: 6px; margin: 0.2rem 0 0.6rem; }
 .pendiente { font-size: 0.85rem; color: #8a5a00; background: #fff4dc; padding: 0.3rem 0.6rem; border-radius: 6px; }
 .lista-insp { list-style: none; padding: 0; }
 .lista-insp li a { display: block; background: var(--tarjeta); border-radius: 8px; padding: 0.7rem 0.9rem; margin-bottom: 0.5rem; color: var(--texto); text-decoration: none; }

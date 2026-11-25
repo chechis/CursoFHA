@@ -36,7 +36,7 @@ describe("Diagrama P-M (valores del curso, calculados aparte en Python)", () => 
   });
 });
 
-describe("Aceptación de cilindros (ACI 318, 26.12.3.1)", () => {
+describe("Aceptación de cilindros (ACI 318-19, 26.12.3.1)", () => {
   it("cumple con ensayos sobre f'c", () => {
     expect(aceptarCilindros(280, [290, 285, 300, 295]).cumple).toBe(true);
   });
@@ -58,7 +58,7 @@ describe("Aceptación de cilindros (ACI 318, 26.12.3.1)", () => {
   });
 });
 
-describe("Aceptación de núcleos (ACI 318, 26.12.6.1)", () => {
+describe("Aceptación de núcleos (ACI 318-19, 26.12.6.1)", () => {
   it("promedio ≥ 0.85 f'c y ninguno < 0.75 f'c", () => {
     expect(aceptarNucleos(280, [245, 240, 250]).cumple).toBe(true);
   });
@@ -70,7 +70,7 @@ describe("Aceptación de núcleos (ACI 318, 26.12.6.1)", () => {
   });
 });
 
-describe("Cuantía (ACI 318, 10.6.1.1 y 18.7.4.1)", () => {
+describe("Cuantía (ACI 318-19, 10.6.1.1 y 18.7.4.1)", () => {
   it("zonas", () => {
     expect(revisarCuantia(0.008).zona).toBe("baja");
     expect(revisarCuantia(0.0143).zona).toBe("sana");

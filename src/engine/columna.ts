@@ -48,14 +48,14 @@ export function capas(s: SeccionColumna): Capa[] {
   return out;
 }
 
-/** β1 según ACI 318 (Tabla 22.2.2.4.3), con f'c en kg/cm². */
+/** β1 según ACI 318-19 (Tabla 22.2.2.4.3), con f'c en kg/cm². */
 export function beta1(fc: number): number {
   if (fc <= 280) return 0.85;
   if (fc >= 560) return 0.65;
   return 0.85 - (0.05 * (fc - 280)) / 70;
 }
 
-/** Factor φ para columnas con estribos (ACI 318, Tabla 21.2.2). */
+/** Factor φ para columnas con estribos (ACI 318-19, Tabla 21.2.2). */
 export function phiEstribos(et: number, fy: number): number {
   const ety = fy / ES;
   if (et <= ety) return 0.65;
@@ -81,7 +81,7 @@ function puntoParaC(s: SeccionColumna, cs: Capa[], c: number) {
   return { P: P / 1000, M: M / 1e5, phi: phiEstribos(et, s.fy) };
 }
 
-/** Diagrama de interacción en la dirección de h (ACI 318, cap. 22). */
+/** Diagrama de interacción en la dirección de h (ACI 318-19, cap. 22). */
 export function diagramaPM(s: SeccionColumna, puntos = 120): DiagramaPM {
   const cs = capas(s);
   const Ag = s.b * s.h;
@@ -119,7 +119,7 @@ export function diagramaPM(s: SeccionColumna, puntos = 120): DiagramaPM {
     phiMo,
     Ast,
     cuantia: Ast / Ag,
-    ref: { etiqueta: "normativa", fuente: "ACI 318, cap. 22 y Tabla 21.2.2 (columnas con estribos)" },
+    ref: { etiqueta: "normativa", fuente: "ACI 318-19, cap. 22 y Tabla 21.2.2 (columnas con estribos)" },
   };
 }
 

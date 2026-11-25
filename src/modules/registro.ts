@@ -21,7 +21,7 @@ const dia1: ModuloDia = {
   pendientes: [],
   arbol: arbol("inicio", [
     { id: "inicio", tipo: "accion", texto: "Los cilindros salieron por debajo de f'c.", siguiente: "p1" },
-    { id: "p1", tipo: "pregunta", texto: "¿Cumple el criterio de aceptación de cilindros de ACI 318?", ayuda: "Promedio de 3 ensayos consecutivos ≥ f'c y ninguno menor que f'c − 35 kg/cm².", herramienta: "aceptacion", si: "ok1", no: "a1" },
+    { id: "p1", tipo: "pregunta", texto: "¿Cumple el criterio de aceptación de cilindros de ACI 318-19?", ayuda: "Promedio de 3 ensayos consecutivos ≥ f'c y ninguno menor que f'c − 35 kg/cm².", herramienta: "aceptacion", si: "ok1", no: "a1" },
     { id: "ok1", tipo: "resultado", texto: "Aceptar y documentar en bitácora.", gravedad: "ok" },
     { id: "a1", tipo: "accion", texto: "Extraer núcleos (mínimo 3 por zona dudosa) con laboratorio acreditado.", siguiente: "p2" },
     { id: "p2", tipo: "pregunta", texto: "¿Los núcleos cumplen?", ayuda: "Promedio ≥ 0.85 f'c y ningún núcleo menor que 0.75 f'c.", herramienta: "aceptacion", si: "ok2", no: "a2" },
