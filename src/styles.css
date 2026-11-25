@@ -328,3 +328,13 @@ textarea { resize: vertical; }
 .lista-requisitos.compacta .articulo { white-space: normal; }
 /* botón secundario activo (caso del curso, suelo elegido, escenario) en cualquier simulador */
 .btn-sec.activo { border-color: var(--naranja); background: #fff4ea; color: var(--oscuro); box-shadow: inset 0 0 0 1px var(--naranja); }
+
+/* ---------- día 5 ---------- */
+.dibujo-muro { width: 100%; max-width: 620px; display: block; margin: 0 auto; background: #fff; }
+.dibujo-muro .txt-cang { font-size: 12px; font-weight: 700; fill: var(--texto); }
+.dibujo-muro .txt-sismo { font-size: 12px; font-weight: 700; fill: var(--rojo); }
+.dibujo-muro .txt-lim { font-size: 12px; font-weight: 700; fill: var(--rojo); }
+.dibujo-muro .txt-smax { font-size: 13px; font-weight: 700; fill: var(--rojo); }
+.dibujo-muro .txt-smin { font-size: 12px; fill: var(--suave); }
+.dibujo-muro .txt-eje { font-size: 12px; fill: var(--suave); }
+.aviso-cang { background: #fbe7e4; border-radius: 10px; padding: 0.7rem 1rem; color: var(--texto); }

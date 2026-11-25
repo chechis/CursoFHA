@@ -6,6 +6,7 @@ import ColumnaCorta from "./dia2/ColumnaCorta";
 import SimuladorZapata from "./dia3/SimuladorZapata";
 import SimuladorPilotes from "./dia3/SimuladorPilotes";
 import SimuladorMarco from "./dia4/SimuladorMarco";
+import SimuladorMuro from "./dia5/SimuladorMuro";
 
 function arbol(inicio: string, nodos: NodoDecision[]): ArbolDecision {
   return { inicio, nodos: Object.fromEntries(nodos.map((n) => [n.id, n])) };
@@ -159,16 +160,16 @@ const dia5: ModuloDia = {
   resumen: "Bordes congestionados, estribos quitados y cangrejeras en las esquinas inferiores.",
   software: "ETABS / Midas Gen",
   fecha: "Viernes 11 de diciembre de 2026",
-  estado: "parcial",
-  herramientas: [],
-  pendientes: ["Esfuerzo en la base contra 0.2 f'c y efecto de la cangrejera", "Espesor mínimo del borde especial (altura libre ÷ 16)"],
+  estado: "listo",
+  herramientas: [{ id: "muro", nombre: "Compresión en el borde", componente: SimuladorMuro }],
+  pendientes: [],
   arbol: arbol("inicio", [
     { id: "inicio", tipo: "accion", texto: "Revisar el armado del borde del muro antes de colar.", siguiente: "p1" },
-    { id: "p1", tipo: "pregunta", texto: "¿Coincide con los planos y hay espacio para colar y vibrar?", si: "a1", no: "fin1" },
+    { id: "p1", tipo: "pregunta", texto: "¿Coincide con los planos y hay espacio para colar y vibrar?", ayuda: "El simulador muestra por qué el borde importa: compresión contra 0.2 f'c y espesor mínimo (altura libre ÷ 16).", herramienta: "muro", si: "a1", no: "fin1" },
     { id: "fin1", tipo: "resultado", texto: "Detener y pedir solución al calculista (extremo ensanchado, otro espesor u otro armado).", gravedad: "alto" },
     { id: "a1", tipo: "accion", texto: "Colar con vibrado adecuado.", siguiente: "a2" },
     { id: "a2", tipo: "accion", texto: "Desencofrar e inspeccionar esquinas y extremos.", siguiente: "p2" },
-    { id: "p2", tipo: "pregunta", texto: "¿Hay cangrejeras en el borde?", si: "a3", no: "ok1" },
+    { id: "p2", tipo: "pregunta", texto: "¿Hay cangrejeras en el borde?", ayuda: "En el simulador puedes poner el largo de la cangrejera y ver cuánto sube la compresión.", herramienta: "muro", si: "a3", no: "ok1" },
     { id: "ok1", tipo: "resultado", texto: "Aceptar y registrar.", gravedad: "ok" },
     { id: "a3", tipo: "accion", texto: "Medir, fotografiar, documentar y avisar al calculista.", siguiente: "fin2" },
     { id: "fin2", tipo: "resultado", texto: "Reparar con procedimiento aprobado; si es profunda o en el borde, evaluación del calculista.", gravedad: "alerta" },

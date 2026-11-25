@@ -11,7 +11,7 @@ Funciona en computadora y celular, también sin internet, y guarda las inspeccio
 | 2 | Cambiaron la arquitectura sin avisar | ✅ Planta interactiva (CM, CR, Δmáx/Δprom, modos) y columna corta | ✅ | ✅ |
 | 3 | Lo que no se ve, también se inspecciona | ✅ Zapata (presión, tercio central, descentramiento, asentamiento) y pilotes (perfil del estudio contra el real) | ✅ | ✅ |
 | 4 | El mito de «más acero es mejor» | ✅ Columna fuerte – viga débil (planos contra obra), corte, fuerza en el nudo y mecanismo de colapso | ✅ | ✅ |
-| 5 | Cuando el muro se aplasta | En construcción | ✅ | ✅ |
+| 5 | Cuando el muro se aplasta | ✅ Compresión en el borde contra 0.2 f'c, efecto de la cangrejera y espesor mínimo del borde | ✅ | ✅ |
 
 - **Modo Clase:** letra grande y botón para cargar el caso del curso (280 → 210 kg/cm²).
 - **Modo Campo:** inspecciones con datos de la visita, asistente, checklist con fotos y reporte PDF para bitácora.
@@ -42,6 +42,7 @@ src/
     cuantia.ts        límites de cuantía (10.6.1.1 y 18.7.4.1)
     cimentacion.ts    zapata rígida (presión y asentamiento) y capacidad de pilotes por fuste y punta (didáctico)
     marcos.ts         columna fuerte – viga débil, corte por capacidad y mecanismos de colapso
+    muros.ts          muros: esfuerzo contra 0.2 f'c, cangrejera y espesor mínimo del borde
     planta.ts         planta de un nivel con diafragma rígido: CM, CR, modos, torsión y columna corta (didáctico)
     *.test.ts         pruebas contra los valores del curso
   modules/
@@ -50,6 +51,7 @@ src/
     dia2/             planta interactiva y columna corta
     dia3/             zapata y pilotes
     dia4/             columna fuerte – viga débil y mecanismo de colapso
+    dia5/             compresión en el borde del muro
   components/       gráfica SVG, asistente, checklist con fotos, etiquetas
   pages/            inicio, día, inspecciones, inspección, acerca
   store/            inspecciones guardadas en IndexedDB (idb-keyval)
