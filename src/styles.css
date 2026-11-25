@@ -280,3 +280,36 @@ textarea { resize: vertical; }
 .dibujo-corta { width: 100%; max-width: 320px; display: block; margin: 1rem auto; }
 .datos.grandes .dato b { font-size: 1.8rem; }
 @media (max-width: 760px) { .sim-planta .panel-resultados { order: -1; } }
+
+/* ---------- día 3 ---------- */
+.dibujo-zapata { width: 100%; max-width: 620px; display: block; margin: 0 auto; background: #fff; }
+.dibujo-zapata .txt-carga { font-size: 14px; font-weight: 700; fill: var(--rojo); }
+.dibujo-zapata .txt-tercio { font-size: 12px; fill: var(--suave); }
+.dibujo-zapata .txt-adm { font-size: 13px; font-weight: 700; fill: var(--verde); }
+.dibujo-zapata .txt-q { font-size: 13px; fill: var(--texto); }
+.dibujo-zapata .txt-q.fuerte { font-weight: 700; }
+.dibujo-zapata .txt-despega { font-size: 13px; font-weight: 700; fill: var(--rojo); }
+.tabla-modos td.ok { color: var(--verde); }
+.tabla-modos td.mal { color: var(--rojo); }
+.dibujo-perfiles { width: 100%; max-width: 520px; display: block; margin: 0 auto; background: #fff; }
+.dibujo-perfiles .txt-titulo { font-size: 14px; font-weight: 700; fill: var(--oscuro); }
+.dibujo-perfiles .txt-prof { font-size: 12px; fill: var(--suave); }
+.dibujo-perfiles .txt-estrato { font-size: 12px; font-weight: 700; fill: #fff; }
+.dibujo-perfiles .txt-falta { font-size: 12px; font-weight: 700; fill: var(--rojo); }
+.tabla-pilotes td small { display: block; color: var(--suave); font-weight: 400; }
+.editor-perfil { margin-top: 1rem; overflow-x: auto; }
+.editor-perfil h4 { margin-bottom: 0.3rem; }
+.editor-perfil table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 0.4rem; }
+.editor-perfil th { text-align: left; color: var(--suave); font-weight: 600; padding: 0.15rem; }
+.editor-perfil td { padding: 0.15rem; }
+.editor-perfil input { padding: 0.25rem 0.35rem; }
+.editor-perfil td:first-child input { min-width: 6.5rem; }
+.editor-perfil td input[type="number"] { width: 4.2rem; }
+.tabla-pilotes td:not(:first-child) { white-space: nowrap; }
+.tabla-pilotes { min-width: 520px; }
+.simulador > * { min-width: 0; }
+
+/* Día 3: tablas sin columnas tan angostas */
+.tabla-suelos { width: 100%; }
+.tabla-suelos td:nth-child(2) { white-space: nowrap; }
+.tabla-pilotes td small { display: block; color: var(--suave); font-size: 0.8rem; }

@@ -3,6 +3,8 @@ import SimuladorColumna from "./dia1/SimuladorColumna";
 import RefuerzoColumna from "./dia1/RefuerzoColumna";
 import SimuladorPlanta from "./dia2/SimuladorPlanta";
 import ColumnaCorta from "./dia2/ColumnaCorta";
+import SimuladorZapata from "./dia3/SimuladorZapata";
+import SimuladorPilotes from "./dia3/SimuladorPilotes";
 
 function arbol(inicio: string, nodos: NodoDecision[]): ArbolDecision {
   return { inicio, nodos: Object.fromEntries(nodos.map((n) => [n.id, n])) };
@@ -88,17 +90,20 @@ const dia3: ModuloDia = {
   resumen: "Una zapata sobre relleno y un suelo de pilotes distinto al del estudio geotécnico.",
   software: "Midas Gen",
   fecha: "Miércoles 9 de diciembre de 2026",
-  estado: "parcial",
-  herramientas: [],
-  pendientes: ["Zapata: presión de contacto, tercio central y columna descentrada", "Pilotes: perfil de suelo «estudio» contra «real» y longitud necesaria"],
+  estado: "listo",
+  herramientas: [
+    { id: "zapata", nombre: "Zapata", componente: SimuladorZapata },
+    { id: "pilotes", nombre: "Pilotes", componente: SimuladorPilotes },
+  ],
+  pendientes: [],
   arbol: arbol("inicio", [
     { id: "inicio", tipo: "accion", texto: "Excavar o perforar.", siguiente: "p1" },
-    { id: "p1", tipo: "pregunta", texto: "¿El nivel y el suelo coinciden con el estudio geotécnico?", si: "ok1", no: "a1" },
+    { id: "p1", tipo: "pregunta", texto: "¿El nivel y el suelo coinciden con el estudio geotécnico?", ayuda: "En el simulador de zapata compara el suelo firme del estudio con un relleno.", herramienta: "zapata", si: "ok1", no: "a1" },
     { id: "ok1", tipo: "resultado", texto: "Liberar el vaciado y registrar.", gravedad: "ok" },
     { id: "a1", tipo: "accion", texto: "Detener esa actividad y notificar al geotecnista y al calculista.", siguiente: "a2" },
     { id: "a2", tipo: "accion", texto: "Sondeos complementarios o prueba de carga.", siguiente: "a3" },
     { id: "a3", tipo: "accion", texto: "Recalcular la cimentación con el suelo real.", siguiente: "p2" },
-    { id: "p2", tipo: "pregunta", texto: "¿Cumple el diseño original con el suelo real?", si: "ok2", no: "fin" },
+    { id: "p2", tipo: "pregunta", texto: "¿Cumple el diseño original con el suelo real?", ayuda: "El simulador de pilotes compara el perfil del estudio con el encontrado en obra (y el de zapata, el suelo firme con el relleno). La revisión formal es del geotecnista y el calculista.", herramienta: "pilotes", si: "ok2", no: "fin" },
     { id: "ok2", tipo: "resultado", texto: "Continuar y documentar.", gravedad: "alerta" },
     { id: "fin", tipo: "resultado", texto: "Alargar pilotes, agregar pilotes o rediseñar el cabezal o la zapata.", gravedad: "alto" },
   ]),
