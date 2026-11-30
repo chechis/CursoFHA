@@ -4,6 +4,8 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  // GitHub Pages publica la app en https://chechis.github.io/CursoFHA/
+  base: "/CursoFHA/",
   plugins: [
     react(),
     VitePWA({
