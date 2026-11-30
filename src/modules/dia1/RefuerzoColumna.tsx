@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { MARCOS, revisarRefuerzo, type DatosColumna, type Requisito, type TipoMarco } from "../../engine/refuerzoColumna";
 import { AREA_VARILLA } from "../../engine/tipos";
 import EtiquetaCalculo from "../../components/EtiquetaCalculo";
-import { useModo } from "../../modo";
 
 type Clave = keyof DatosColumna;
 
@@ -64,7 +63,6 @@ function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
 const ICONO: Record<Requisito["estado"], string> = { cumple: "✓", "no-cumple": "✗", pendiente: "…" };
 
 export default function RefuerzoColumna() {
-  const { modo } = useModo();
   // datos que pueden llegar desde otros días: ?lu=230 (Día 2) o la columna completa (Día 4)
   const [params] = useSearchParams();
   const [marco, setMarco] = useState<TipoMarco>(() => (MARCOS.some((m) => m.id === params.get("marco")) ? (params.get("marco") as TipoMarco) : "especial"));
@@ -100,7 +98,7 @@ export default function RefuerzoColumna() {
       <div className="refuerzo-cuerpo">
         <div className="refuerzo-datos">
           <div className="acciones">
-            {modo === "clase" && <button className="btn-sec" onClick={() => setD(CASO_CURSO)}>Cargar la columna del curso</button>}
+            <button className="btn-sec" onClick={() => setD(CASO_CURSO)}>Cargar la columna del curso</button>
             <button className="btn-sec" onClick={() => setD({})}>Limpiar casillas</button>
           </div>
 

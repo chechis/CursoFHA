@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { analizarPlanta, columnasCortas, mitadArriba, PLANTA_CURSO, type Hueco, type Muro, type Planta } from "../../engine/planta";
 import EtiquetaCalculo from "../../components/EtiquetaCalculo";
-import { useModo } from "../../modo";
 import CampoNumero from "../../components/CampoNumero";
 
 const ESCENARIOS: { nombre: string; muros: Muro[]; huecos: Hueco[] }[] = [
@@ -35,7 +34,6 @@ function recortar(p: Planta, nx: number, ny: number): Pick<Planta, "nx" | "ny" |
 }
 
 export default function SimuladorPlanta() {
-  const { modo } = useModo();
   const [p, setP] = useState<Planta>({ ...PLANTA_CURSO, muros: ESCENARIOS[1].muros, huecos: [] });
   const r = useMemo(() => analizarPlanta(p), [p]);
   const set = (c: Partial<Planta>) => setP({ ...p, ...c });
@@ -96,7 +94,7 @@ export default function SimuladorPlanta() {
             <button key={e.nombre} className={`btn-sec ${escenarioActivo === e.nombre ? "activo" : ""}`} aria-pressed={escenarioActivo === e.nombre} onClick={() => { setHAnt(1.2); set({ ...PLANTA_CURSO, muros: e.muros, huecos: e.huecos }); }}>{e.nombre}</button>
           ))}
         </div>
-        {modo === "clase" && <p className="ayuda">{escenarioActivo ? `Caso del curso: ${escenarioActivo}` : "Planta modificada: toca un escenario para volver al caso del curso."}</p>}
+        <p className="ayuda">{escenarioActivo ? `Caso del curso: ${escenarioActivo}` : "Planta modificada: toca un escenario para volver al caso del curso."}</p>
         <h3>Geometría</h3>
         <Num etiqueta="Vanos en X" valor={p.nx} min={1} max={5} paso={1} onCambio={(v) => set(recortar(p, Math.round(v), p.ny))} />
         <Num etiqueta="Vanos en Y" valor={p.ny} min={1} max={5} paso={1} onCambio={(v) => set(recortar(p, p.nx, Math.round(v)))} />
@@ -219,7 +217,7 @@ export default function SimuladorPlanta() {
             ))}
           </tbody>
         </table>
-        {modo === "clase" && <p className="nota">Señal de alarma: un modo de traslación que arrastra giro, o un primer modo de giro.</p>}
+        <p className="nota">Señal de alarma: un modo de traslación que arrastra giro, o un primer modo de giro.</p>
       </div>
     </div>
   );

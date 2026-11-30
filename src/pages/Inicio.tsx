@@ -2,11 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DIAS } from "../modules/registro";
 import { guardar, listar, nuevaInspeccion, type Inspeccion } from "../store/inspecciones";
-import { useModo } from "../modo";
 import ListaInspecciones from "../components/ListaInspecciones";
 
 export default function Inicio() {
-  const { modo } = useModo();
   const nav = useNavigate();
   const [recientes, setRecientes] = useState<Inspeccion[]>([]);
   useEffect(() => {
@@ -21,11 +19,9 @@ export default function Inicio() {
   return (
     <div className="inicio">
       <section className="intro">
-        <h1>{modo === "clase" ? "Curso de Supervisión Estructural Avanzada" : "¿Qué vas a revisar hoy?"}</h1>
+        <h1>¿Qué vas a revisar hoy?</h1>
         <p>
-          {modo === "clase"
-            ? "Cinco errores de obra, cinco simuladores. Mueve los datos y discute con el grupo: ¿qué pasaría si…?"
-            : "Elige el tema, sigue el asistente de decisión y llena la lista de verificación. El reporte sale en PDF para la bitácora."}
+          Elige el tema, sigue el asistente de decisión y llena la lista de verificación. El reporte sale en PDF para la bitácora.
         </p>
       </section>
 
@@ -38,7 +34,7 @@ export default function Inicio() {
             <p>{d.resumen}</p>
             {d.pendientes.length > 0 && <p className="pendiente">Simulador en construcción · asistente y checklist listos</p>}
             <div className="acciones">
-              <Link className="boton" to={`/dia/${d.n}`}>{modo === "clase" ? "Abrir en clase" : "Ver herramientas"}</Link>
+              <Link className="boton" to={`/dia/${d.n}`}>Ver herramientas</Link>
               <button className="btn-sec" onClick={() => iniciar(d.n)}>Nueva inspección</button>
             </div>
           </article>

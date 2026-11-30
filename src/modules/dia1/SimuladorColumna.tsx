@@ -5,7 +5,6 @@ import { AREA_VARILLA } from "../../engine/tipos";
 import GraficaXY from "../../components/GraficaXY";
 import EtiquetaCalculo from "../../components/EtiquetaCalculo";
 import CampoNumero from "../../components/CampoNumero";
-import { useModo } from "../../modo";
 
 interface Demanda {
   nombre: string;
@@ -51,7 +50,6 @@ function SeccionDibujo({ s }: { s: SeccionColumna }) {
 }
 
 export default function SimuladorColumna() {
-  const { modo } = useModo();
   const [s, setS] = useState<SeccionColumna>(CASO_CURSO.seccion);
   const [fcReal, setFcReal] = useState(CASO_CURSO.fcReal);
   const [demandas, setDemandas] = useState<Demanda[]>(CASO_CURSO.demandas);
@@ -96,11 +94,9 @@ export default function SimuladorColumna() {
         )}
         <Campo etiqueta="f'c real (ensayos)" valor={fcReal} min={100} max={420} paso={5} unidad="kg/cm²" onCambio={setFcReal} />
         <Campo etiqueta="fy" valor={s.fy} min={2800} max={5000} paso={100} unidad="kg/cm²" onCambio={(v) => set({ fy: v })} />
-        {modo === "clase" && (
-          <button className="btn-sec" onClick={() => { setS(CASO_CURSO.seccion); setFcReal(CASO_CURSO.fcReal); setDemandas(CASO_CURSO.demandas); }}>
-            Cargar el caso del curso (280 → 210)
-          </button>
-        )}
+        <button className="btn-sec" onClick={() => { setS(CASO_CURSO.seccion); setFcReal(CASO_CURSO.fcReal); setDemandas(CASO_CURSO.demandas); }}>
+          Cargar el caso del curso (280 → 210)
+        </button>
       </div>
 
       <div className="panel-resultados">

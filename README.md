@@ -17,8 +17,8 @@ Funciona en computadora y celular, también sin internet, y guarda las inspeccio
 
 Los simuladores se conectan entre sí: la columna corta (Día 2), el marco (Día 4) y el muro (Día 5) tienen un botón que abre la revisión del refuerzo de columnas del Día 1 con sus datos ya cargados (por ejemplo `#/dia/1?h=refuerzo&lu=230`).
 
-- **Modo Clase:** letra grande y botón para cargar el caso del curso (280 → 210 kg/cm²).
-- **Modo Campo:** inspecciones con datos de la visita, asistente, checklist con fotos y reporte PDF para bitácora.
+- **Casos del curso:** cada simulador trae un botón para cargar el caso de clase (por ejemplo 280 → 210 kg/cm²).
+- **Inspecciones:** datos de la visita, asistente, checklist con fotos y reporte PDF para bitácora.
 - Cada resultado lleva su etiqueta: **Verificación normativa** (ACI 318-19, con pruebas automáticas) o **Didáctico** (modelo simplificado).
 
 ## Cómo correrla en VS Code
